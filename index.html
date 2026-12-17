@@ -5,9 +5,9 @@
 <title>Office Days</title>
 <meta name="claude:search" content="Monthly calendar for tracking required office days in Office or at the Hub, with desk numbers, team events, vacation allowance and Irish bank holidays. A summary screen shows expected versus actual days for each month and year. Similar to a colour-coded Excel office days tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="only light">
 <style>
-:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f6f6f4;--card:#fff;--tx:#1a1a1a;--mu:#777;--bd:#e2e2de;--gr:#2e9e4f;--bl:#2f6fdb;--ye:#ffd84d;--re:#d62828;--te:#f8d3bf;--grbg:#8fd9a5;--blbg:#9dbdf5;--we:#ececE8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#222;--tx:#eee;--mu:#999;--bd:#383838;--gr:#4ccb70;--bl:#6b9bff;--ye:#ffd84d;--re:#ff6b6b;--te:#f8d3bf;--grbg:#8fd9a5;--blbg:#9dbdf5;--we:#2f2f2f}}
 :root[data-theme="dark"]{--bg:#161616;--card:#222;--tx:#eee;--mu:#999;--bd:#383838;--gr:#4ccb70;--bl:#6b9bff;--ye:#ffd84d;--re:#ff6b6b;--te:#f8d3bf;--grbg:#8fd9a5;--blbg:#9dbdf5;--we:#2f2f2f}
@@ -73,8 +73,6 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .seg3 button{padding:12px 6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:15px}
 .seg3 button.on{border:2px solid var(--tx);font-weight:700}
-:root[data-theme="light"]{color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
 </style>
 </head>
 <body>
