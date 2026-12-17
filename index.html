@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Office Days</title>
+<meta name="claude:search" content="Monthly calendar for tracking required office days in Office or at the Hub, with desk numbers, team events, vacation allowance and Irish bank holidays. A summary screen shows expected versus actual days for each month and year. Similar to a colour-coded Excel office days tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f6f4;--card:#fff;--tx:#1a1a1a;--mu:#777;--bd:#e2e2de;--gr:#2e9e4f;--bl:#2f6fdb;--ye:#ffd84d;--re:#d62828;--te:#f8d3bf;--grbg:#8fd9a5;--blbg:#9dbdf5;--we:#ececE8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#222;--tx:#eee;--mu:#999;--bd:#383838;--gr:#4ccb70;--bl:#6b9bff;--ye:#c9a400;--re:#ff6b6b;--te:#c98a6a;--grbg:#5fbf7c;--blbg:#6f97e0;--we:#2f2f2f}}
+:root[data-theme="dark"]{--bg:#161616;--card:#222;--tx:#eee;--mu:#999;--bd:#383838;--gr:#4ccb70;--bl:#6b9bff;--ye:#c9a400;--re:#ff6b6b;--te:#c98a6a;--grbg:#5fbf7c;--blbg:#6f97e0;--we:#2f2f2f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
+.wrap{max-width:480px;margin:0 auto;padding:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav h1{font-size:20px;margin:0}
+.nav button{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:10px;width:44px;height:44px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--mu);padding:4px 0}
+.day{position:relative;aspect-ratio:1;border:1px solid var(--bd);background:var(--we);border-radius:10px;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--tx);padding:0}
+.day i{position:absolute;top:3px;left:6px;font-size:11px;font-style:normal;font-weight:inherit}
+.day.empty{border:0;background:none}
+.day.we{background:transparent;color:var(--mu);border-style:dashed}
+.day.today{outline:2px solid var(--tx);outline-offset:1px}
+.day.hol,.day.bo,.day.bh{background:var(--card);font-weight:700}
+.day.hol{color:var(--re)}.day.bo{color:var(--gr)}.day.bh{color:var(--bl)}
+.day.vac{background:var(--ye);color:#000}
+.day.te{background:var(--te);color:#000}
+.day.ao{background:var(--grbg);color:#000}
+.day.ah{background:var(--blbg);color:#000}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:12px}
+.big{font-size:28px;font-weight:700}
+.bar{display:flex;height:10px;background:var(--we);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gr)}
+.bar u{display:block;height:100%;background:var(--gr);opacity:.35}
+.bar.bad i{background:var(--re)}
+.bar.ye i{background:var(--ye)}.bar.ye u{background:var(--ye);opacity:.5}
+.mu{color:var(--mu);font-size:13px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;font-size:13px;color:var(--mu);margin-top:14px}
+.legend span{display:flex;align-items:center;gap:10px}
+.sw{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;font-weight:700;font-size:14px;flex:none;color:var(--tx);border:1px solid var(--bd);background:var(--card);font-style:normal}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:14px;border:0;background:none;color:var(--mu);font-size:15px}
+.tabs button.on{color:var(--tx);font-weight:700}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:center;cursor:pointer}
+.row:last-child{border:0}
+.row .bar{grid-column:1/3;margin-top:0}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:34px;height:34px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;font-size:18px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
+.sheet.show{display:flex}
+.panel{background:var(--card);width:100%;max-width:480px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.panel h2{margin:0 0 14px;font-size:18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button,.filebtn,.wide{padding:14px 6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:15px}
+.opts button.on{border:2px solid var(--tx);font-weight:700}
+.opts .o-hol{color:var(--re);font-weight:700}
+.opts .o-bo{color:var(--gr);font-weight:700}
+.opts .o-bh{color:var(--bl);font-weight:700}
+.opts .o-vac{background:var(--ye);color:#000}
+.opts .o-te{background:var(--te);color:#000}
+.opts .o-ao{background:var(--grbg);color:#000}
+.opts .o-ah{background:var(--blbg);color:#000}
+.opts .o-clr{grid-column:1/3}
+.lbl{font-size:13px;color:var(--mu);margin:14px 0 6px}
+#desk{width:100%;font-size:22px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.close{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--tx);color:var(--bg);font-size:16px}
+.filebtn,.wide{display:block;text-align:center;margin-top:10px;width:100%}
+.card textarea{width:100%;margin-top:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px;font-size:12px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="v-cal">
+    <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h1 id="title"></h1><button id="next" aria-label="Next month">›</button></div>
+    <div class="grid" id="dows"></div>
+    <div class="grid" id="days" style="margin-top:4px"></div>
+    <div class="card" id="mstat"></div>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--re)">1</i>Bank holiday</span>
+      <span><i class="sw" style="background:var(--ye);color:#000">1</i>Vacation</span>
+      <span><i class="sw" style="color:var(--gr)">1</i>Office booked</span>
+      <span><i class="sw" style="background:var(--grbg);color:#000">1</i>In Office</span>
+      <span><i class="sw" style="color:var(--bl)">1</i>Hub booked</span>
+      <span><i class="sw" style="background:var(--blbg);color:#000">1</i>At Hub</span>
+      <span><i class="sw" style="background:var(--te);color:#000">1</i>Team Event</span>
+      <span><i class="sw" style="background:var(--we)">1</i>WFH (default)</span>
+    </div>
+  </div>
+  <div id="v-sum" style="display:none">
+    <div class="nav"><button id="py" aria-label="Previous year">‹</button><h1 id="ytitle"></h1><button id="ny" aria-label="Next year">›</button></div>
+    <div class="card" id="lcard" style="margin-top:0"></div>
+    <div class="card" id="ystat"></div>
+    <div class="card" id="mlist"></div>
+  </div>
+  <div id="v-bak" style="display:none">
+    <div class="nav"><h1>Backup</h1></div>
+    <div class="card" style="margin-top:0">
+      <b>Export</b>
+      <div class="mu" style="margin:4px 0 10px">Your days are stored only in this browser. Save a copy now and then.</div>
+      <div class="opts"><button id="b-save">Save to file</button><button id="b-copy">Copy text</button></div>
+      <textarea id="b-out" readonly rows="4" style="display:none"></textarea>
+      <div class="mu" id="b-msg" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <b>Import</b>
+      <div class="mu" style="margin:4px 0 0">Replaces the data currently in the app.</div>
+      <label class="filebtn">Choose backup file<input type="file" id="b-file" accept=".txt,text/plain" hidden></label>
+      <textarea id="b-in" rows="4" placeholder="…or paste backup text here"></textarea>
+      <button id="b-restore" class="wide">Restore</button>
+      <div class="mu" id="b-msg2" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+<div class="tabs"><button id="t1" class="on">Month</button><button id="t2">Summary</button><button id="t3">Backup</button></div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<script>
+var KEY='office-days-v3',CFG='office-days-cfg',TARGET=8;
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var LOC={bo:'o',ao:'o',bh:'h',ah:'h'},GOOD={h:1,v:1,te:1,bo:1,bh:1,ao:1,ah:1,x:1};
+var data={},cfg={allow:{}};
+try{
+  var s0=localStorage.getItem(KEY);
+  if(s0){data=JSON.parse(s0)||{};}
+  else{var o2=localStorage.getItem('office-days-v2');
+    if(o2){var od=JSON.parse(o2)||{};for(var k0 in od)data[k0]={s:od[k0]};}}
+  var c0=localStorage.getItem(CFG);if(c0)cfg=JSON.parse(c0)||cfg;
+}catch(e){data={};}
+if(!cfg.allow)cfg.allow={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(CFG,JSON.stringify(cfg));}catch(e){}}
+var now=new Date(),Y=now.getFullYear(),M=now.getMonth(),view='cal',sel=null;
+function pad(n){return n<10?'0'+n:''+n}
+function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+function dim(y,m){return new Date(y,m+1,0).getDate()}
+function $(id){return document.getElementById(id)}
+var TODAY=key(now.getFullYear(),now.getMonth(),now.getDate());
+/* Irish bank holidays, calculated by rule */
+function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),t=h+l-7*m+114;return new Date(y,Math.floor(t/31)-1,(t%31)+1);}
+function nextWk(x){while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return x}
+function addD(x,n){var r=new Date(x);r.setDate(r.getDate()+n);return r}
+function firstMon(y,m){var x=new Date(y,m,1);while(x.getDay()!==1)x.setDate(x.getDate()+1);return x}
+function lastMon(y,m){var x=new Date(y,m+1,0);while(x.getDay()!==1)x.setDate(x.getDate()-1);return x}
+var HC={};
+function hols(y){
+  if(HC[y])return HC[y];
+  var L=[],e=easter(y),f=new Date(y,1,1);
+  L.push(nextWk(new Date(y,0,1)),f.getDay()===5?f:firstMon(y,1),nextWk(new Date(y,2,17)),addD(e,-2),addD(e,1),firstMon(y,4),firstMon(y,5),firstMon(y,7),lastMon(y,9));
+  var d=nextWk(new Date(y,11,25));L.push(d);d=nextWk(addD(d,1));L.push(d);d=nextWk(addD(d,1));L.push(d);
+  var o={};L.forEach(function(x){o[key(x.getFullYear(),x.getMonth(),x.getDate())]=1});
+  return HC[y]=o;
+}
+function st(k){var e=data[k];if(e)return e.s==='x'?null:e.s;return hols(+k.slice(0,4))[k]?'h':null}
+function stats(y,m){
+  var r={w:0,h:0,v:0,ao:0,ah:0,te:0,bo:0,bh:0},n=dim(y,m);
+  for(var d=1;d<=n;d++){var s=st(key(y,m,d)),wd=new Date(y,m,d).getDay();
+    if(wd>0&&wd<6){r.w++;if(s==='h')r.h++;else if(s==='v')r.v++;}
+    if(s&&s!=='h'&&s!=='v')r[s]++;}
+  r.inw=r.w-r.h-r.v;r.a=r.ao+r.ah+r.te;r.b=r.bo+r.bh;r.exp=Math.min(TARGET,Math.ceil(r.inw*2/5));
+  return r;
+}
+function leave(y){
+  var t=0,p=0;
+  for(var m=0;m<12;m++)for(var d=1;d<=dim(y,m);d++){var k=key(y,m,d),wd=new Date(y,m,d).getDay();
+    if(wd>0&&wd<6&&st(k)==='v'){if(k<=TODAY)t++;else p++;}}
+  return {t:t,p:p};
+}
+function bar(a,b,exp,cls){
+  var da=exp?Math.min(100,a/exp*100):100,db=exp?Math.min(100-da,b/exp*100):0;
+  return '<div class="bar '+(cls||'')+'"><i style="width:'+da+'%"></i><u style="width:'+db+'%"></u></div>';
+}
+function render(){
+  $('v-cal').style.display=view==='cal'?'':'none';
+  $('v-sum').style.display=view==='sum'?'':'none';
+  $('v-bak').style.display=view==='bak'?'':'none';
+  $('t1').className=view==='cal'?'on':'';$('t2').className=view==='sum'?'on':'';$('t3').className=view==='bak'?'on':'';
+  if(view==='cal')renderCal();else if(view==='sum')renderSum();
+}
+function renderCal(){
+  $('title').textContent=MN[M]+' '+Y;
+  $('dows').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x){return '<div class="dow">'+x+'</div>'}).join('');
+  var off=(new Date(Y,M,1).getDay()+6)%7,n=dim(Y,M),h='';
+  for(var i=0;i<off;i++)h+='<div class="day empty"></div>';
+  var cls={h:'hol',v:'vac',te:'te',bo:'bo',bh:'bh',ao:'ao',ah:'ah'};
+  for(var d=1;d<=n;d++){
+    var k=key(Y,M,d),s=st(k),e=data[k]||{},c='day';
+    if((off+d-1)%7>4)c+=' we';
+    if(k===TODAY)c+=' today';
+    if(s)c+=' '+cls[s];
+    h+='<button class="'+c+'" data-d="'+d+'">'+(d+(e.d&&LOC[s]?'<i>'+e.d+'</i>':''))+'</button>';
+  }
+  $('days').innerHTML=h;
+  var s=stats(Y,M),rem=Math.max(0,s.exp-s.a);
+  $('mstat').innerHTML='<div class="big">'+s.a+' / '+s.exp+'</div><div class="mu">Office '+s.ao+' · Hub '+s.ah+' · Team events '+s.te+'</div>'+bar(s.a,s.b,s.exp)+
+   '<div class="mu" style="margin-top:8px">Days in work '+s.inw+' = '+s.w+' working − '+s.h+' holiday'+(s.h===1?'':'s')+' − '+s.v+' leave</div>';
+}
+function renderSum(){
+  $('ytitle').textContent=Y;
+  var al=cfg.allow[Y]||25,lv=leave(Y),used=lv.t+lv.p;
+  $('lcard').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div><b>Annual leave</b><div class="mu">Allowance per year</div></div><div class="step"><button id="al-">−</button><b>'+al+'</b><button id="al+">+</button></div></div>'+
+   '<div class="big" style="margin-top:8px">'+(al-used)+' <span style="font-size:15px;font-weight:400" class="mu">days left</span></div>'+
+   '<div class="mu">Taken '+lv.t+' · planned '+lv.p+' · used '+used+' of '+al+'</div>'+bar(lv.t,lv.p,al,'ye');
+  var T={w:0,h:0,v:0,inw:0,exp:0,a:0},h='',tdy=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  for(var m=0;m<12;m++){
+    var s=stats(Y,m),ended=new Date(Y,m+1,0)<tdy;
+    for(var f in T)T[f]+=s[f];
+    h+='<div class="row" data-m="'+m+'"><div><b>'+MN[m]+'</b><div class="mu">Working '+s.w+' · Holidays '+s.h+' · Leave '+s.v+' · In work '+s.inw+'</div><div class="mu">Office '+s.ao+' · Hub '+s.ah+' · Team '+s.te+' · booked '+s.b+'</div></div><div class="big" style="font-size:20px">'+s.a+'/'+s.exp+'</div>'+bar(s.a,s.b,s.exp,ended&&s.a<s.exp?'bad':'')+'</div>';
+  }
+  $('mlist').innerHTML=h;
+  $('ystat').innerHTML='<b>Year total</b><div class="big">'+T.a+' / '+T.exp+'</div><div class="mu">Working '+T.w+' · Holidays '+T.h+' · Leave '+T.v+' · In work '+T.inw+'</div>';
+}
+function drawSheet(){
+  var k=key(Y,M,sel),cur=st(k),e=data[k]||{};
+  var O=[['h','Bank holiday','o-hol'],['v','Vacation','o-vac'],['te','Team Event','o-te'],['bo','Office booked','o-bo'],['ao','In Office','o-ao'],['bh','Hub booked','o-bh'],['ah','At Hub','o-ah']];
+  $('panel').innerHTML='<h2>'+DN[new Date(Y,M,sel).getDay()]+', '+sel+' '+MN[M]+'</h2><div class="opts">'+
+    O.map(function(o){return '<button data-s="'+o[0]+'" class="'+o[2]+(cur===o[0]?' on':'')+'">'+o[1]+'</button>'}).join('')+
+    '<button data-s="" class="o-clr">Clear (WFH)</button></div>'+
+    (LOC[cur]?'<div class="lbl">Desk number</div><input id="desk" type="text" inputmode="numeric" maxlength="3" value="'+(e.d||'')+'" placeholder="e.g. 214">':'')+
+    '<button class="close" id="cl">Done</button>';
+}
+function openSheet(d){sel=d;drawSheet();$('sheet').className='sheet show';}
+function setS(v){
+  var k=key(Y,M,sel),old=data[k]||{},cur=st(k);
+  var keep=LOC[v]&&LOC[v]===LOC[cur]?old.d:'';
+  if(v===''){if(hols(Y)[k])data[k]={s:'x'};else delete data[k];}
+  else{data[k]={s:v};if(keep)data[k].d=keep;}
+  save();renderCal();
+  if(v==='bo'||v==='bh')drawSheet();else $('sheet').className='sheet';
+}
+$('panel').addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  if(b.id==='cl'){$('sheet').className='sheet';return;}
+  if(b.hasAttribute('data-s'))setS(b.dataset.s);
+});
+$('panel').addEventListener('input',function(ev){
+  if(ev.target.id!=='desk')return;
+  var k=key(Y,M,sel),v=ev.target.value.replace(/\D/g,'').slice(0,3);ev.target.value=v;
+  if(!data[k])return;if(v)data[k].d=v;else delete data[k].d;save();renderCal();
+});
+$('sheet').addEventListener('click',function(ev){if(ev.target===$('sheet'))$('sheet').className='sheet';});
+$('days').addEventListener('click',function(ev){var b=ev.target.closest('.day[data-d]');if(b)openSheet(+b.dataset.d);});
+$('title').onclick=function(){Y=now.getFullYear();M=now.getMonth();renderCal();};
+$('prev').onclick=function(){M--;if(M<0){M=11;Y--;}render();};
+$('next').onclick=function(){M++;if(M>11){M=0;Y++;}render();};
+$('py').onclick=function(){Y--;render();};
+$('ny').onclick=function(){Y++;render();};
+$('t1').onclick=function(){view='cal';render();};
+$('t2').onclick=function(){view='sum';render();};
+$('t3').onclick=function(){view='bak';render();};
+$('lcard').addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  var al=cfg.allow[Y]||25;cfg.allow[Y]=Math.max(0,al+(b.id==='al+'?1:-1));save();renderSum();
+});
+$('mlist').addEventListener('click',function(ev){var r=ev.target.closest('.row');if(r){M=+r.dataset.m;view='cal';render();}});
+/* Backup */
+function bakText(){return JSON.stringify({app:'office-days',version:3,data:data,allow:cfg.allow});}
+function msg(id,t){$(id).textContent=t;}
+$('b-save').onclick=function(){
+  try{var u=URL.createObjectURL(new Blob([bakText()],{type:'text/plain'}));var a=document.createElement('a');a.href=u;a.download='office-days-backup.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);msg('b-msg','File requested. If nothing downloads, use Copy text instead.');}catch(e){msg('b-msg','Could not save a file. Use Copy text instead.');}
+};
+$('b-copy').onclick=function(){
+  var t=bakText(),ok=false;$('b-out').value=t;$('b-out').style.display='block';
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg('b-msg','Copied. Paste it into a note or a message to yourself.');},function(){msg('b-msg','Copy was blocked. Select the text below and copy it manually.');});return;}}catch(e){}
+  $('b-out').select();try{ok=document.execCommand('copy');}catch(e){}
+  msg('b-msg',ok?'Copied. Paste it into a note or a message to yourself.':'Select the text below and copy it manually.');
+};
+$('b-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('b-in').value=r.result;msg('b-msg2','File loaded. Tap Restore.');};r.readAsText(f);};
+var armed=false;
+$('b-restore').onclick=function(){
+  var d,o;
+  try{o=JSON.parse($('b-in').value);d=o&&o.data;if(!d||typeof d!=='object')throw 0;}catch(e){msg('b-msg2','This does not look like a valid backup.');armed=false;$('b-restore').textContent='Restore';return;}
+  if(!armed){armed=true;$('b-restore').textContent='Tap again to replace current data';return;}
+  var clean={};
+  for(var k in d){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;
+    var v=d[k],e=typeof v==='string'?{s:v}:v;
+    if(!e||!GOOD.hasOwnProperty(e.s))continue;
+    clean[k]={s:e.s};if(/^\d{1,3}$/.test(e.d||''))clean[k].d=e.d;
+  }
+  data=clean;
+  if(o.allow&&typeof o.allow==='object'){cfg.allow={};for(var y in o.allow){var n=+o.allow[y];if(/^\d{4}$/.test(y)&&n>=0&&n<=366)cfg.allow[y]=n;}}
+  save();armed=false;$('b-restore').textContent='Restore';$('b-in').value='';msg('b-msg2','Restored '+Object.keys(clean).length+' days.');
+};
+render();
+</script>
+</body>
+</html>
