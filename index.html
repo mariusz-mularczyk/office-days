@@ -75,6 +75,11 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 .filebtn,.wide{display:block;text-align:center;margin-top:10px;width:100%}
 .card textarea{width:100%;margin-top:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px;font-size:12px;font-family:inherit}
 #sumtop{position:sticky;top:0;z-index:2;background:var(--bg);margin-top:-10px;padding-top:10px;padding-bottom:2px}
+.legbtn{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mu);font-size:14px;padding:0;line-height:1.5}
+.nb{font-size:20px;font-weight:700;line-height:1.5;cursor:pointer}
+.nb.bo{color:var(--gr)}
+.nb.bh{color:var(--bl)}
+.nb.none{color:var(--mu);font-weight:400;cursor:default}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .seg3 button{padding:12px 6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:15px}
 .seg3 button.on{border:2px solid var(--tx);font-weight:700}
@@ -86,8 +91,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
     <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h1 id="title"></h1><button id="next" aria-label="Next month">›</button></div>
     <div class="grid" id="dows"></div>
     <div class="grid" id="days" style="margin-top:4px"></div>
-    <div class="card" id="mstat"></div>
-    <div class="card legend">
+    <div class="card" id="legcard"><button id="legbtn" class="legbtn" aria-expanded="false">Legend <span id="legarr">▸</span></button><div class="legend" id="leg" style="display:none">
       <span><i class="sw" style="color:var(--re)">1</i>Bank holiday</span>
       <span><i class="sw" style="background:var(--ye);color:#000">1</i>Vacation</span>
       <span><i class="sw" style="color:var(--gr)">1</i>Office booked</span>
@@ -96,7 +100,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
       <span><i class="sw" style="background:var(--blbg);color:#000">1</i>At Hub</span>
       <span><i class="sw" style="background:var(--te);color:#000">1</i>Team Event</span>
       <span><i class="sw" style="background:var(--we)">1</i>WFH (default)</span>
-    </div>
+    </div></div>
+    <div class="card" id="nextb"></div>
+    <div class="card" id="mstat"></div>
   </div>
   <div id="v-sum" style="display:none">
     <div id="sumtop"><div class="nav"><button id="py" aria-label="Previous year">‹</button><h1 id="ytitle"></h1><button id="ny" aria-label="Next year">›</button></div>
@@ -193,6 +199,7 @@ function render(){
   if(view==='cal')renderCal();else if(view==='sum')renderSum();
 }
 function renderCal(){
+  renderNext();
   $('title').textContent=MN[M]+' '+Y;
   $('dows').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x){return '<div class="dow">'+x+'</div>'}).join('');
   var off=(new Date(Y,M,1).getDay()+6)%7,n=dim(Y,M),h='';
@@ -269,6 +276,27 @@ $('lcard').addEventListener('click',function(ev){
   var al=cfg.allow[Y]||25;cfg.allow[Y]=Math.max(0,al+(b.id==='al+'?1:-1));save();renderSum();
 });
 $('mlist').addEventListener('click',function(ev){var r=ev.target.closest('.row');if(r){M=+r.dataset.m;view='cal';render();}});
+var SD=DN.map(function(x){return x.slice(0,3)}),MS=MN.map(function(x){return x.slice(0,3)});
+function renderNext(){
+  var L=[],h='';
+  for(var k in data){var s=data[k].s;if((s==='bo'||s==='bh')&&k>=TODAY)L.push(k);}
+  L.sort();
+  for(var i=0;i<2;i++){
+    if(L[i]){
+      var q=L[i],p=q.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),e=data[q];
+      h+='<div class="nb '+e.s+'" data-k="'+q+'">'+SD[dt.getDay()]+' '+(+p[2])+' '+MS[+p[1]-1]+(+p[0]!==now.getFullYear()?' '+p[0]:'')+' · '+(e.s==='bo'?'Office':'Hub')+(e.d?' · desk '+e.d:'')+'</div>';
+    }else h+='<div class="nb none">'+(i===0?'No upcoming bookings':'&nbsp;')+'</div>';
+  }
+  $('nextb').innerHTML=h;
+}
+$('nextb').addEventListener('click',function(ev){
+  var n=ev.target.closest('.nb[data-k]');if(!n)return;
+  var p=n.dataset.k.split('-');Y=+p[0];M=+p[1]-1;renderCal();openSheet(+p[2]);
+});
+$('legbtn').onclick=function(){
+  var l=$('leg'),o=l.style.display==='none';
+  l.style.display=o?'grid':'none';$('legarr').textContent=o?'▾':'▸';$('legbtn').setAttribute('aria-expanded',o?'true':'false');
+};
 function applyTheme(){
   var t=cfg.theme||'auto',r=document.documentElement;
   if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
