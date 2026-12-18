@@ -6,6 +6,10 @@
 <meta name="claude:search" content="Monthly calendar for tracking required office days in Office or at the Hub, with desk numbers, team events, vacation allowance and Irish bank holidays. A summary screen shows expected versus actual days for each month and year. Similar to a colour-coded Excel office days tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#161616">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f6f6f4;--card:#fff;--tx:#1a1a1a;--mu:#777;--bd:#e2e2de;--gr:#2e9e4f;--bl:#2f6fdb;--ye:#ffd84d;--re:#d62828;--te:#f8d3bf;--grbg:#8fd9a5;--blbg:#9dbdf5;--we:#ececE8}
@@ -302,6 +306,10 @@ $('b-restore').onclick=function(){
   save();armed=false;$('b-restore').textContent='Restore';$('b-in').value='';msg('b-msg2','Restored '+Object.keys(clean).length+' days.');
 };
 render();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}});}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 </script>
 </body>
 </html>
