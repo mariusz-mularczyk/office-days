@@ -76,7 +76,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 .card textarea{width:100%;margin-top:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px;font-size:12px;font-family:inherit}
 #sumtop{position:sticky;top:0;z-index:2;background:var(--bg);margin-top:-10px;padding-top:10px;padding-bottom:2px}
 .legbtn{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mu);font-size:14px;padding:0;line-height:1.5}
-.nb{font-size:20px;font-weight:700;line-height:1.5;cursor:pointer}
+.nb{font-size:20px;font-weight:500;line-height:1.5;cursor:pointer}
 .nb.bo{color:var(--gr)}
 .nb.bh{color:var(--bl)}
 .nb.none{color:var(--mu);font-weight:400;cursor:default}
@@ -284,7 +284,7 @@ function renderNext(){
   for(var i=0;i<2;i++){
     if(L[i]){
       var q=L[i],p=q.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),e=data[q];
-      h+='<div class="nb '+e.s+'" data-k="'+q+'">'+SD[dt.getDay()]+' '+(+p[2])+' '+MS[+p[1]-1]+(+p[0]!==now.getFullYear()?' '+p[0]:'')+' · '+(e.s==='bo'?'Office':'Hub')+(e.d?' · desk '+e.d:'')+'</div>';
+      h+='<div class="nb '+e.s+'" data-k="'+q+'">'+SD[dt.getDay()]+', '+(+p[2])+' '+MS[+p[1]-1]+(+p[0]!==now.getFullYear()?' '+p[0]:'')+' · '+(e.s==='bo'?'Office':'Hub')+(e.d?' · Desk '+e.d:'')+'</div>';
     }else h+='<div class="nb none">'+(i===0?'No upcoming bookings':'&nbsp;')+'</div>';
   }
   $('nextb').innerHTML=h;
